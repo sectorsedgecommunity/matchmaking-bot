@@ -80,7 +80,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         });
         console.dir(queued);
 
-        const msg = 'you have been added to the queue for ' + msToHoursAndMinutesString(duration * 60 * 60 * 1000) + ', now ' + queued.length + ' in queue';
+        let msg = 'you have been added to the queue for ' + msToHoursAndMinutesString(duration * 60 * 60 * 1000) + ', now ' + queued.length + ' in queue';
         if (queued.length >= minPlayers) {
             msg += '\nminimum amount of players reached: '
             for (let user of queued) {
