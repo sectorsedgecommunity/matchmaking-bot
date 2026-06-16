@@ -35,3 +35,9 @@ export async function InstallGlobalCommands(appId, commands) {
     console.error(err);
   }
 }
+
+export function msToHoursAndMinutesString(ms){
+  const hours = ms / 1000 / 60 / 60;
+  const minutes = (hours - Math.floor(hours)) * 60;
+  return Math.floor(hours) + ':' + Math.floor(minutes).toString().padStart(2, '0');
+}

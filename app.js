@@ -7,10 +7,16 @@ import {
   MessageComponentTypes,
   verifyKeyMiddleware,
 } from 'discord-interactions';
+import { msToHoursAndMinutesString } from './utils.js';
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-const queued = []
+let queued = []
+
+function unqueueDueUsers() {
+    queued = queued.filter(value => value.unqueueingTimestamp > Date.now())
+}
+
 const minPlayers = 2;
 
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
@@ -45,10 +51,11 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         });
 
     if (name === 'queueing') {
+        unqueueDueUsers();
         if (queued.length === 0) return simpleResponse('nobody is queueing');
         let names = '';
         for (let user of queued) {
-            names += user.name + '\n'
+            names += user.name + ': ' + msToHoursAndMinutesString(user.unqueueingTimestamp - Date.now().valueOf()) + ' remaining\n'
         }
         return simpleResponse(names);
     }
@@ -61,13 +68,19 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
             return simpleResponse('you are already queued');
         }
 
+        unqueueDueUsers();
+
+        let duration = 4;
+        if (req.body.data.options) duration = req.body.data.options[0].value;
+
         queued.push({
             name: member.user.global_name,
-            id: member.user.id
+            id: member.user.id,
+            unqueueingTimestamp: Date.now().valueOf() + duration * 60 * 60 * 1000
         });
+        console.dir(queued);
 
-        let msg = 'you have been added to the queue, now ' + queued.length + ' in queue';
-
+        const msg = 'you have been added to the queue for ' + msToHoursAndMinutesString(duration * 60 * 60 * 1000) + ', now ' + queued.length + ' in queue';
         if (queued.length >= minPlayers) {
             msg += '\nminimum amount of players reached: '
             for (let user of queued) {
@@ -78,9 +91,10 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         
         return simpleResponse(msg);
     }
-
-    let index = 0;
+    
     if (name === 'unqueue') {
+        unqueueDueUsers();
+        let index = 0;
         for (let value of queued) {
             if (value.id === member.user.id){
                 queued.splice(index, 1);

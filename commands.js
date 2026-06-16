@@ -8,6 +8,14 @@ const QUEUE_COMMAND =  {
   type: 1,
   integration_types: [0, 1],
   contexts: [0, 1, 2],
+    "options": [
+    {
+        "name": "duration",
+        "description": "How many hours until you are removed from the queue automatically (e.g. 3.5). Defaults to 4 hours.",
+        "type": 10, // float
+        "required": false
+    },
+  ]
 }
 
 const UNQUEUE_COMMAND =  {
@@ -15,7 +23,7 @@ const UNQUEUE_COMMAND =  {
   description: 'remove yourself from the queue',
   type: 1,
   integration_types: [0, 1],
-  contexts: [0, 1, 2],
+  contexts: [0, 1, 2]
 }
 
 const QUEUEING_COMMAND =  {
