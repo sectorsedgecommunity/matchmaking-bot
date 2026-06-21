@@ -4,14 +4,14 @@ import { InstallGlobalCommands } from './utils.js';
 
 const QUEUE_COMMAND =  {
   name: 'queue',
-  description: 'queue up and get a ping if a match is found',
+  description: "Join the queue. You'll be pinged if a match is found",
   type: 1,
   integration_types: [0, 1],
   contexts: [0, 1, 2],
     "options": [
     {
         "name": "duration",
-        "description": "How many hours until you are removed from the queue automatically (e.g. 3.5). Defaults to 4 hours.",
+        "description": "How many hours to stay in the queue for (e.g. 3.5). Defaults to 4 hours.",
         "type": 10, // float
         "required": false
     },
@@ -20,7 +20,7 @@ const QUEUE_COMMAND =  {
 
 const UNQUEUE_COMMAND =  {
   name: 'unqueue',
-  description: 'remove yourself from the queue',
+  description: 'Remove yourself from the queue',
   type: 1,
   integration_types: [0, 1],
   contexts: [0, 1, 2]
@@ -28,7 +28,7 @@ const UNQUEUE_COMMAND =  {
 
 const QUEUEING_COMMAND =  {
   name: 'queueing',
-  description: 'see who is queueing',
+  description: 'See who is queueing',
   type: 1,
   integration_types: [0, 1],
   contexts: [0, 1, 2],
