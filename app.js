@@ -19,6 +19,10 @@ function unqueueDueUsers() {
 
 const minPlayers = 2;
 
+app.get("/", function (req, res) {
+    res.send("200 OK");
+})
+
 app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async function (req, res) {
   // Interaction id, type and data
   const { id, type, data, member } = req.body;
