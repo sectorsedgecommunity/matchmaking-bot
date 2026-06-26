@@ -41,10 +41,10 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
   if (type === InteractionType.APPLICATION_COMMAND) {
     const { name } = data;
 
-    const simpleResponse = (text) => res.send({
+    const simpleResponse = (text, ephemeral = false) => res.send({
             type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
             data: {
-                flags: InteractionResponseFlags.IS_COMPONENTS_V2, 
+                flags: ephemeral ? InteractionResponseFlags.EPHEMERAL | InteractionResponseFlags.IS_COMPONENTS_V2 : InteractionResponseFlags.IS_COMPONENTS_V2, 
                 components: [
                     {
                         type: MessageComponentTypes.TEXT_DISPLAY,
@@ -53,6 +53,8 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
                 ]
             },
         });
+
+    
 
     if (name === 'queueing') {
         unqueueDueUsers();
@@ -69,7 +71,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         const exists = queued.some(value => value.id === member.user.id);
 
         if (exists) {
-            return simpleResponse('You are already queued!');
+            return simpleResponse('You are already queued!', true);
         }
 
         unqueueDueUsers();
@@ -93,7 +95,7 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         }
 
         
-        return simpleResponse(msg);
+        return simpleResponse(msg, true);
     }
     
     if (name === 'unqueue') {
@@ -102,11 +104,11 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
         for (let value of queued) {
             if (value.id === member.user.id){
                 queued.splice(index, 1);
-                return simpleResponse('You have been removed from the queue.');
+                return simpleResponse('You have been removed from the queue.', true);
             }
             index++;
         }
-        return simpleResponse('You were not queueing.');
+        return simpleResponse('You were not queueing.', true);
     }
 
     console.error(`unknown command: ${name}`);
