@@ -66,13 +66,14 @@ app.post('/interactions', verifyKeyMiddleware(process.env.PUBLIC_KEY), async fun
 
     if (name === 'queue') {
 
+        unqueueDueUsers();
+
         const exists = queued.some(value => value.id === member.user.id);
 
         if (exists) {
             return simpleResponse('You are already queued!');
         }
-
-        unqueueDueUsers();
+        
 
         let duration = 4;
         if (req.body.data.options) duration = req.body.data.options[0].value;
